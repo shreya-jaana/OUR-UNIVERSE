@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our First Year in the Universe</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at bottom, #0a0a1a, #000);
+  font-family: 'Segoe UI', sans-serif;
+  color: white;
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+}
+
+.center-screen {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+button {
+  padding: 12px 25px;
+  background: transparent;
+  border: 1px solid #fff;
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: white;
+  color: black;
+}
+
+.universe {
+  display: none;
+}
+
+.planet {
+  position: absolute;
+  cursor: pointer;
+  border-radius: 50%;
+  animation: float 6s ease-in-out infinite;
+  box-shadow: 0 0 15px white;
+}
+
+.planet:hover {
+  transform: scale(1.2);
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0,0,30,0.95);
+  padding: 30px;
+  width: 80%;
+  max-width: 600px;
+  border: 1px solid white;
+  animation: fadeIn 1s;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.close {
+  margin-top: 20px;
+}
+
+.glow {
+  text-shadow: 0 0 10px white;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+
+<!-- ENTRY SCREEN -->
+<div class="center-screen" id="entry">
+  <h1 class="glow">Our First Year in the Universe</h1>
+  <p>We survived gravity.</p>
+  <button onclick="enterUniverse()">Enter Our Universe</button>
+</div>
+
+<!-- UNIVERSE -->
+<div class="universe" id="universe">
+
+  <!-- Beginning -->
+  <div class="planet" style="width:80px;height:80px;background:#6a5acd;top:20%;left:20%;" onclick="openModal('beginning')"></div>
+
+  <!-- Black Hole -->
+  <div class="planet" style="width:100px;height:100px;background:black;border:2px solid white;top:60%;left:30%;" onclick="openModal('blackhole')"></div>
+
+  <!-- Silent Moon -->
+  <div class="planet" style="width:70px;height:70px;background:#999;top:40%;left:70%;" onclick="openSilent()"></div>
+
+  <!-- Sunrise -->
+  <div class="planet" style="width:90px;height:90px;background:orange;top:70%;left:70%;" onclick="openModal('sunrise')"></div>
+
+  <!-- Future -->
+  <div class="planet" style="width:85px;height:85px;background:#00bfff;top:25%;left:60%;" onclick="openModal('future')"></div>
+
+  <!-- Hidden Star -->
+  <div class="planet" style="width:20px;height:20px;background:white;top:80%;left:10%;" onclick="openModal('hidden')"></div>
+
+</div>
+
+<!-- MODALS -->
+
+<div class="modal" id="beginning">
+<h2>The Beginning</h2>
+<p>
+Two people. One random start.<br><br>
+You weren’t supposed to become this important.<br>
+But slowly… you did.<br><br>
+It started with conversations.<br>
+Then comfort.<br>
+Then something I couldn’t ignore.
+</p>
+<button class="close" onclick="closeModal()">Return</button>
+</div>
+
+<div class="modal" id="blackhole">
+<h2>When The World Found Out</h2>
+<p>
+The universe shook the day they found out.<br><br>
+The house felt heavy.<br>
+I felt scared.<br><br>
+But while everything changed…<br>
+You didn’t.<br><br>
+That’s when I stopped just liking you.<br>
+And started respecting you.
+</p>
+<button class="close" onclick="closeModal()">Return</button>
+</div>
+
+<div class="modal" id="silent">
+<h2>The Month Without You</h2>
+<p>
+One month.<br>
+No phone.<br>
+No college.<br>
+No calls.<br><br>
+We didn’t talk.<br>
+But we didn’t leave.
+</p>
+<button class="close" onclick="closeModal()">Return</button>
+</div>
+
+<div class="modal" id="sunrise">
+<h2>Why I Knew We’d Survive</h2>
+<p>
+Love is easy when everything is perfect.<br>
+Ours survived when it wasn’t.<br><br>
+You waited.<br>
+You stayed.<br>
+You chose me.
+</p>
+<button class="close" onclick="closeModal()">Return</button>
+</div>
+
+<div class="modal" id="future">
+<h2>Year Two & Beyond</h2>
+<p>
+Year One – Tested.<br>
+Year Two – Stronger.<br>
+Year Three – Fearless.<br><br>
+Will you stay in this universe with me?
+</p>
+<button onclick="yesResponse()">Yes</button>
+<button class="close" onclick="closeModal()">Return</button>
+</div>
+
+<div class="modal" id="hidden">
+<h2>Only For You</h2>
+<p>
+This star is only visible to the one who stayed.<br><br>
+Thank you for choosing me<br>
+when it was hardest to.
+</p>
+<button class="close" onclick="closeModal()">Return</button>
+</div>
+
+<!-- MUSIC -->
+<audio id="bgmusic" loop>
+<source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_6d0a51c50e.mp3?filename=calm-piano-ambient-110397.mp3" type="audio/mp3">
+</audio>
+
+<script>
+// STAR BACKGROUND
+const canvas = document.getElementById("stars");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let stars = [];
+for (let i = 0; i < 200; i++) {
+  stars.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    radius: Math.random() * 2
+  });
+}
+
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "white";
+  stars.forEach(s => {
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+setInterval(drawStars, 50);
+
+// FUNCTIONS
+function enterUniverse() {
+  document.getElementById("entry").style.display = "none";
+  document.getElementById("universe").style.display = "block";
+  document.getElementById("bgmusic").play();
+}
+
+function openModal(id) {
+  document.getElementById(id).style.display = "block";
+}
+
+function openSilent() {
+  document.getElementById("bgmusic").pause();
+  setTimeout(() => {
+    document.getElementById("silent").style.display = "block";
+  }, 2000);
+}
+
+function closeModal() {
+  document.querySelectorAll(".modal").forEach(m => m.style.display = "none");
+  document.getElementById("bgmusic").play();
+}
+
+function yesResponse() {
+  alert("I knew you would. Happy Birthday ❤️");
+}
+</script>
+
+</body>
+</html>
